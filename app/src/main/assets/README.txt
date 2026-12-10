@@ -1,4 +1,4 @@
-PERCIA IPTV HTML — versión inicial
+SIMPLEP IPTV HTML — versión inicial
 
 ORIENTACIÓN
 - Interfaz y reproductor pensados para celulares Android.
