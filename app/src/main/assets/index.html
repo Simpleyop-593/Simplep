@@ -418,6 +418,54 @@ button:disabled {
 }
 #moviePlayerMessage.show { display:block; }
 
+
+/* TV EN VIVO: estilos aislados; no alteran el catálogo de Películas */
+#liveScreen .movie-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.live-channel-card { background:#191919;border:1px solid #303030;border-radius:8px;overflow:hidden;min-width:0;cursor:pointer;text-align:center;padding:8px;color:#f5f2eb; }
+.live-channel-logo { width:100%;height:76px;object-fit:contain;background:#101010;border-radius:5px;padding:7px; }
+.live-channel-placeholder { height:76px;display:grid;place-items:center;background:#101010;color:#c9aa68;font-size:25px;border-radius:5px; }
+.live-channel-name { display:block;font-size:11px;line-height:1.3;margin-top:7px;overflow-wrap:anywhere; }
+#livePlayerScreen { display:none;position:fixed;inset:0;background:#000;z-index:10000;align-items:center;justify-content:center; }
+#livePlayerScreen.active { display:flex; }
+#liveVideo { width:100%;height:100%;object-fit:contain;background:#000; }
+.live-player-topbar { position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 15px 12px;background:linear-gradient(#000c,transparent);transition:opacity .25s; }
+.live-player-topbar.hidden { opacity:0;pointer-events:none; }
+#livePlayerTitle { color:white;font-size:14px;font-weight:bold;text-shadow:0 1px 4px #000; }
+/* Botón de regreso permanente: no se oculta con los controles del reproductor */
+#backLivePlayer {
+  position:absolute;
+  z-index:10002;
+  top:calc(env(safe-area-inset-top) + 12px);
+  left:14px;
+  width:44px;
+  height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:50%;
+  border:1px solid #ffffff66;
+  background:#171717e8;
+  color:#fff;
+  font-size:29px;
+  line-height:1;
+  padding:0;
+  box-shadow:0 2px 10px #0008;
+  opacity:1;
+  visibility:visible;
+  transition:opacity .2s ease, visibility .2s ease;
+}
+#backLivePlayer.hidden {
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+#livePlayerTopbar { padding-left:70px; }
+
+#closeLivePlayer { width:40px;height:40px;border-radius:50%;background:#242424dd;border:1px solid #ffffff40;color:white;font-size:25px; }
+#livePlayerMessage { position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 65px);display:none;background:#261b1bdf;color:#fff;padding:10px;border-radius:8px;font-size:12px; }
+#livePlayerMessage.show { display:block; }
+@media(min-width:600px){#liveScreen .movie-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.live-channel-logo,.live-channel-placeholder{height:100px;}}
+
 </style>
 </head>
 
@@ -479,6 +527,7 @@ button:disabled {
 <section id="catalogScreen">
 
   <button class="secondary full" id="backButton">← VOLVER</button>
+  <button class="full" id="openLiveButton" style="margin-top:8px">📺 TV EN VIVO</button>
 
   <div class="catalog-header">
     <h2>Películas</h2>
@@ -498,7 +547,29 @@ button:disabled {
   </button>
 
 </section>
+
+<section id="liveScreen" style="display:none">
+  <button class="secondary full" id="liveBackButton">← VOLVER A PELÍCULAS</button>
+  <div class="catalog-header">
+    <h2>TV EN VIVO</h2>
+    <span class="catalog-count" id="liveCount">0 canales</span>
+  </div>
+  <input id="liveSearch" placeholder="Buscar canal..." autocomplete="off">
+  <div class="category-list" id="liveCategoryList"></div>
+  <div id="liveMessage" class="message"></div>
+  <div class="movie-grid" id="liveGrid"></div>
+</section>
 </main>
+
+<div id="livePlayerScreen" aria-label="Reproductor de TV en vivo">
+  <video id="liveVideo" controls playsinline webkit-playsinline preload="metadata"></video>
+  <button id="backLivePlayer" type="button" aria-label="Volver a canales">←</button>
+  <div class="live-player-topbar" id="livePlayerTopbar">
+    <div id="livePlayerTitle">TV EN VIVO</div>
+    <button id="closeLivePlayer" type="button" aria-label="Cerrar reproductor">×</button>
+  </div>
+  <div id="livePlayerMessage"></div>
+</div>
 
 <div class="movie-detail" id="movieDetail">
   <div class="detail-box">
@@ -705,6 +776,7 @@ async function connectProfile(profile) {
     button.textContent = 'CONECTAR';
   }
 }
+  
 
 function editProfile(id) {
   const p = profiles.find(item => item.id === id);
@@ -1090,9 +1162,163 @@ document.addEventListener('keydown', event => {
     closeMoviePlayer();
   }
 });
+  
 
 
 loadProfiles();
+
+
+// ================= TV EN VIVO (módulo independiente) =================
+let liveAllChannels = [];
+let liveFilteredChannels = [];
+let liveCurrentCategory = 'all';
+let liveHls = null;
+let liveHideTimer = null;
+const liveScreen = $('liveScreen');
+const livePlayerScreen = $('livePlayerScreen');
+const liveVideo = $('liveVideo');
+
+function liveMessage(text,type='info') {
+  const el=$('liveMessage'); el.textContent=text; el.className='message show '+type;
+}
+function renderLiveCategories(categories) {
+  const wrap=$('liveCategoryList'); wrap.replaceChildren();
+  const add=(name,id)=>{
+    const b=document.createElement('button');
+    b.className='category-chip'+(String(id)===String(liveCurrentCategory)?' active':'');
+    b.textContent=name;
+    b.addEventListener('click',()=>{liveCurrentCategory=String(id);renderLiveCategories(categories);loadLiveChannels(id);});
+    wrap.appendChild(b);
+  };
+  add('Todos','all');
+  categories.forEach(c=>add(c.category_name||'Sin categoría',c.category_id));
+}
+async function openLiveTV() {
+  if(!activeProfile){liveMessage('Primero conecta un perfil Xtream.','error');return;}
+  $('catalogScreen').style.display='none'; $('connectionScreen').style.display='none'; liveScreen.style.display='block';
+  $('liveSearch').value=''; liveCurrentCategory='all';
+  liveMessage('Cargando categorías de TV en vivo...');
+  try {
+    const cats=await fetchJson(apiUrl(activeProfile,{action:'get_live_categories'}));
+    if(!Array.isArray(cats)) throw new Error('El servidor no devolvió categorías válidas.');
+    renderLiveCategories(cats);
+    await loadLiveChannels('all');
+  } catch(e) { liveMessage('No se pudieron cargar las categorías: '+e.message,'error'); }
+}
+async function loadLiveChannels(categoryId='all') {
+  liveMessage('Cargando canales...'); $('liveGrid').replaceChildren();
+  try {
+    const params={action:'get_live_streams'};
+    if(String(categoryId)!=='all') params.category_id=categoryId;
+    const data=await fetchJson(apiUrl(activeProfile,params));
+    if(!Array.isArray(data)) throw new Error('Respuesta de canales no válida.');
+    liveAllChannels=data; applyLiveSearch();
+    liveMessage(data.length? 'Canales cargados.':'Esta categoría no tiene canales.',data.length?'success':'info');
+  } catch(e) { liveMessage('Error al cargar canales: '+e.message,'error'); }
+}
+function applyLiveSearch() {
+  const term=$('liveSearch').value.trim().toLowerCase();
+  liveFilteredChannels=liveAllChannels.filter(c=>String(c.name||'').toLowerCase().includes(term));
+  renderLiveChannels();
+}
+function renderLiveChannels() {
+  const grid=$('liveGrid'); grid.replaceChildren();
+  $('liveCount').textContent=liveFilteredChannels.length+' canales';
+  liveFilteredChannels.forEach(ch=>{
+    const card=document.createElement('button'); card.type='button'; card.className='live-channel-card';
+    if(ch.stream_icon){const img=document.createElement('img');img.className='live-channel-logo';img.src=ch.stream_icon;img.alt=ch.name||'Canal';img.loading='lazy';img.onerror=()=>{const p=document.createElement('div');p.className='live-channel-placeholder';p.textContent='📺';img.replaceWith(p);};card.appendChild(img);}
+    else {const p=document.createElement('div');p.className='live-channel-placeholder';p.textContent='📺';card.appendChild(p);}
+    const name=document.createElement('span');name.className='live-channel-name';name.textContent=ch.name||'Canal';card.appendChild(name);
+    card.addEventListener('click',()=>playLiveChannel(ch));grid.appendChild(card);
+  });
+  if(!liveFilteredChannels.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='No hay canales para mostrar.';grid.appendChild(empty);}
+}
+$('liveSearch').addEventListener('input',applyLiveSearch);
+$('openLiveButton').addEventListener('click',openLiveTV);
+$('liveBackButton').addEventListener('click',()=>{liveScreen.style.display='none';$('catalogScreen').style.display='block';window.scrollTo({top:0,behavior:'smooth'});});
+function liveStreamUrl(ch) {
+  // Xtream entrega TV en vivo como HLS cuando se solicita la extensión m3u8.
+  // No usar container_extension='ts' con Hls.js: Hls.js necesita un manifiesto .m3u8.
+  const base=normalizeServer(activeProfile.server);
+  const id=encodeURIComponent(ch.stream_id);
+  const user=encodeURIComponent(activeProfile.username), pass=encodeURIComponent(activeProfile.password);
+  return `${base}/live/${user}/${pass}/${id}.m3u8`;
+}
+function showLivePlayerError(text) {
+  const el=$('livePlayerMessage');
+  el.textContent=text;
+  el.classList.add('show');
+}
+function showLiveControls(){
+  $('livePlayerTopbar').classList.remove('hidden');
+  $('backLivePlayer').classList.remove('hidden');
+  clearTimeout(liveHideTimer);
+  liveHideTimer=setTimeout(()=>{
+    $('livePlayerTopbar').classList.add('hidden');
+    $('backLivePlayer').classList.add('hidden');
+  },5000);
+}
+async function playLiveChannel(ch) {
+  stopLivePlayback();
+  $('livePlayerTitle').textContent=ch.name||'TV EN VIVO';
+  $('livePlayerMessage').classList.remove('show');
+  $('livePlayerMessage').textContent='Conectando al canal...';
+  livePlayerScreen.classList.add('active');
+  showLiveControls();
+  const url=liveStreamUrl(ch);
+  liveVideo.onerror=()=>showLivePlayerError('No se pudo abrir el flujo HLS. Verifica que tu servidor Xtream permita enlaces .m3u8 y que el canal esté activo.');
+  if(window.Hls && Hls.isSupported()){
+    liveHls=new Hls({enableWorker:true, lowLatencyMode:true, backBufferLength:30});
+    liveHls.on(Hls.Events.ERROR,(_,data)=>{
+      if(data.fatal){
+        const detail=data.details || data.type || 'error desconocido';
+        showLivePlayerError('Error HLS: '+detail+'. El servidor debe permitir reproducción HLS (.m3u8).');
+        liveHls.destroy(); liveHls=null;
+      }
+    });
+    liveHls.on(Hls.Events.MANIFEST_PARSED,()=>{
+      $('livePlayerMessage').classList.remove('show');
+      liveVideo.play().catch(()=>showLivePlayerError('Pulsa reproducir para iniciar el canal.'));
+    });
+    liveHls.loadSource(url);
+    liveHls.attachMedia(liveVideo);
+  } else if(liveVideo.canPlayType('application/vnd.apple.mpegurl')) {
+    liveVideo.src=url;
+    liveVideo.play().catch(()=>showLivePlayerError('El teléfono no pudo iniciar el flujo HLS.'));
+  } else {
+    showLivePlayerError('Este WebView no admite HLS. Actualiza Android System WebView o Chrome.');
+  }
+}
+function stopLivePlayback(){clearTimeout(liveHideTimer);if(liveHls){liveHls.destroy();liveHls=null;}liveVideo.pause();liveVideo.removeAttribute('src');liveVideo.load();}
+function closeLivePlayer(){stopLivePlayback();livePlayerScreen.classList.remove('active');}
+$('closeLivePlayer').addEventListener('click',closeLivePlayer);
+$('backLivePlayer').addEventListener('click',closeLivePlayer);
+
+// Permite que el botón Atrás físico/de navegación de Android cierre el reproductor
+// y vuelva al catálogo de canales, sin abandonar la aplicación.
+window.handleAndroidBack = function() {
+  if (livePlayerScreen.classList.contains('active')) {
+    closeLivePlayer();
+    return true;
+  }
+  return false;
+};
+document.addEventListener('keydown', event => {
+  if ((event.key === 'Escape' || event.key === 'Backspace') &&
+      livePlayerScreen.classList.contains('active')) {
+    event.preventDefault();
+    closeLivePlayer();
+  }
+});
+function revealLiveOverlay(e){
+  if (e.target && e.target.closest && e.target.closest('#backLivePlayer,#closeLivePlayer')) return;
+  showLiveControls();
+}
+// Captura toques incluso cuando el usuario pulsa sobre el video o sus controles nativos.
+livePlayerScreen.addEventListener('pointerdown', revealLiveOverlay, true);
+livePlayerScreen.addEventListener('touchstart', revealLiveOverlay, {capture:true, passive:true});
+livePlayerScreen.addEventListener('click', revealLiveOverlay, true);
+
 </script>
 
 </body>
