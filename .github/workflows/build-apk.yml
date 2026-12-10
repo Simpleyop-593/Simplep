@@ -1,4 +1,4 @@
-name: Build PERCIA IPTV APK
+name: Build SIMPLEP IPTV APK
 on:
   workflow_dispatch:
   push:
@@ -20,5 +20,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: PERCIA-IPTV-debug
+          name: SIMPLEP-IPTV-debug
           path: app/build/outputs/apk/debug/app-debug.apk
