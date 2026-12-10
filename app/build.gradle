@@ -1,9 +1,9 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.percia.iptv'
+    namespace 'com.simplep.iptv'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.percia.iptv'
+        applicationId 'com.simplep.iptv'
         minSdk 23
         targetSdk 28
         versionCode 1
