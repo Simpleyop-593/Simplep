@@ -1,4 +1,4 @@
-package com.percia.iptv;
+package com.simplep.iptv;
 
 import android.app.*;
 import android.os.*;
