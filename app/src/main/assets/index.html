@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101010">
-<title>PERCIA IPTV</title>
+<title>SIMPLEP IPTV</title>
 
 <style>
 :root {
@@ -466,13 +466,49 @@ button:disabled {
 #livePlayerMessage.show { display:block; }
 @media(min-width:600px){#liveScreen .movie-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.live-channel-logo,.live-channel-placeholder{height:100px;}}
 
+
+
+/* SERIES: tarjetas compactas y navegación propia */
+#seriesScreen .movie-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+
+/* SERIES: cinco posters en horizontal; dos en vertical */
+@media (orientation: landscape) and (min-width: 600px) {
+  #seriesScreen .movie-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+@media (orientation: portrait) {
+  #seriesScreen .movie-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+#seriesScreen .movie-card { min-width:0; }
+#seriesScreen .series-poster { display:block; width:100%; aspect-ratio:2/3; object-fit:cover; background:#222; }
+#seriesScreen .series-name { padding:8px; font-size:13px; line-height:1.3; overflow-wrap:anywhere; min-height:48px; }
+#seriesScreen .series-meta { padding:0 8px 8px; color:#c9aa68; font-size:11px; }
+#seriesScreen .series-detail-panel { margin:10px 0; padding:12px; background:#1b1b1b; border:1px solid #444; border-radius:10px; }
+#seriesScreen .series-season-row { display:flex; gap:8px; overflow-x:auto; padding:8px 0; }
+#seriesScreen .series-season-row button { flex:0 0 auto; }
+#seriesScreen .series-episode { display:flex; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid #333; }
+#seriesScreen .series-episode-info { flex:1; min-width:0; }
+#seriesScreen .series-episode-info strong { display:block; font-size:13px; }
+#seriesScreen .series-episode-info small { color:#aaa; }
+#seriesPlayer { display:none; position:fixed; inset:0; z-index:10010; background:#000; color:white; }
+#seriesPlayer.active { display:flex; align-items:center; justify-content:center; }
+#seriesPlayer video { width:100%; height:100%; object-fit:contain; background:#000; }
+#seriesPlayerClose { position:absolute; z-index:5; top:calc(env(safe-area-inset-top) + 12px); left:12px; border-radius:50%; width:52px; height:52px; background:#222d; color:white; border:1px solid #777; font-size:30px; opacity:1; transition:opacity .2s ease; }
+#seriesPlayerTitle { position:absolute; z-index:5; top:calc(env(safe-area-inset-top) + 20px); left:76px; right:12px; color:#fff; font-size:clamp(16px,3vw,28px); font-weight:bold; text-shadow:0 1px 4px #000; opacity:1; transition:opacity .2s ease; pointer-events:none; }
+#seriesPlayer.series-ui-hidden #seriesPlayerClose,
+#seriesPlayer.series-ui-hidden #seriesPlayerTitle { opacity:0; pointer-events:none; }
+
 </style>
 </head>
 
 <body>
 
 <header>
-  <div class="logo">PERCIA <span>IPTV</span></div>
+  <div class="logo">SIMPLEP <span>IPTV</span></div>
 </header>
 
 <main class="container">
@@ -528,6 +564,7 @@ button:disabled {
 
   <button class="secondary full" id="backButton">← VOLVER</button>
   <button class="full" id="openLiveButton" style="margin-top:8px">📺 TV EN VIVO</button>
+  <button class="secondary full" id="openSeriesButton" style="margin-top:8px">🎬 SERIES</button>
 
   <div class="catalog-header">
     <h2>Películas</h2>
@@ -559,7 +596,33 @@ button:disabled {
   <div id="liveMessage" class="message"></div>
   <div class="movie-grid" id="liveGrid"></div>
 </section>
+
+<!-- MÓDULO SERIES: independiente de Películas y TV EN VIVO -->
+<section id="seriesScreen" style="display:none">
+  <button class="secondary full" id="seriesBackButton">← VOLVER A PELÍCULAS</button>
+  <div class="catalog-header">
+    <h2>SERIES</h2>
+    <span class="catalog-count" id="seriesCount">0 series</span>
+  </div>
+  <input id="seriesSearch" placeholder="Buscar serie..." autocomplete="off">
+  <div class="category-list" id="seriesCategoryList"></div>
+  <div id="seriesMessage" class="message"></div>
+  <div class="movie-grid" id="seriesGrid"></div>
+  <button class="secondary full" id="seriesLoadMoreButton" style="display:none">CARGAR MÁS</button>
+  <div id="seriesDetail" style="display:none">
+    <button class="secondary full" id="seriesDetailBack">← VOLVER A SERIES</button>
+    <div id="seriesDetailContent" class="series-detail-panel"></div>
+    <div id="seriesSeasonButtons" class="series-season-row"></div>
+    <div id="seriesEpisodes"></div>
+  </div>
+</section>
 </main>
+
+<div id="seriesPlayer" aria-label="Reproductor de episodios">
+  <video id="seriesVideo" controls playsinline webkit-playsinline preload="metadata"></video>
+  <button id="seriesPlayerClose" type="button">←</button>
+  <div id="seriesPlayerTitle"></div>
+</div>
 
 <div id="livePlayerScreen" aria-label="Reproductor de TV en vivo">
   <video id="liveVideo" controls playsinline webkit-playsinline preload="metadata"></video>
@@ -585,7 +648,7 @@ button:disabled {
 <div id="moviePlayerScreen" aria-label="Reproductor de películas">
   <video id="movieVideo" controls playsinline webkit-playsinline preload="metadata"></video>
   <div class="player-topbar">
-    <div id="moviePlayerTitle" class="player-title">PERCIA IPTV</div>
+    <div id="moviePlayerTitle" class="player-title">SIMPLEP IPTV</div>
     <button id="closeMoviePlayer" type="button" aria-label="Cerrar reproductor">×</button>
   </div>
   <div id="moviePlayerMessage"></div>
@@ -594,7 +657,7 @@ button:disabled {
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 
 <script>
-const STORAGE_KEY = 'percia_iptv_profiles_v1';
+const STORAGE_KEY = 'simplep_iptv_profiles_v1';
 const $ = id => document.getElementById(id);
 
 let profiles = [];
@@ -1085,7 +1148,7 @@ function hideMovieControls() {
 async function openMoviePlayer(movie) {
   const screen = $('moviePlayerScreen');
   const video = $('movieVideo');
-  $('moviePlayerTitle').textContent = movie.name || 'PERCIA IPTV';
+  $('moviePlayerTitle').textContent = movie.name || 'SIMPLEP IPTV';
   showMovieControls();
   $('movieDetail').style.display = 'none';
   clearPlayerMessage();
@@ -1316,6 +1379,147 @@ function revealLiveOverlay(e){
 livePlayerScreen.addEventListener('pointerdown', revealLiveOverlay, true);
 livePlayerScreen.addEventListener('touchstart', revealLiveOverlay, {capture:true, passive:true});
 livePlayerScreen.addEventListener('click', revealLiveOverlay, true);
+
+
+
+// ================= SERIES (módulo independiente) =================
+(() => {
+  const state = { all:[], filtered:[], category:'all', visible:30, categories:[], info:null };
+  const el = id => document.getElementById(id);
+  let seriesHls = null;
+  let seriesUiTimer = null;
+  function showSeriesControls() {
+    const player=el('seriesPlayer');
+    player.classList.remove('series-ui-hidden');
+    clearTimeout(seriesUiTimer);
+    const video=el('seriesVideo');
+    if (!video.paused && !video.ended) {
+      seriesUiTimer=setTimeout(()=>player.classList.add('series-ui-hidden'),5000);
+    }
+  }
+  function msg(text,type='info') {
+    const node=el('seriesMessage'); node.textContent=text; node.className='message show '+type;
+  }
+  function renderCategories() {
+    const wrap=el('seriesCategoryList'); wrap.replaceChildren();
+    const add=(name,id)=>{
+      const b=document.createElement('button');
+      b.className='category-chip'+(String(state.category)===String(id)?' active':'');
+      b.textContent=name;
+      b.addEventListener('click',()=>{state.category=String(id);renderCategories();loadCatalog(id);});
+      wrap.appendChild(b);
+    };
+    add('Todas','all');
+    state.categories.forEach(c=>add(c.category_name||'Sin categoría',c.category_id));
+  }
+  function filter() {
+    const term=el('seriesSearch').value.trim().toLowerCase();
+    state.filtered=state.all.filter(x=>String(x.name||'').toLowerCase().includes(term));
+    state.visible=30; renderCatalog();
+  }
+  function renderCatalog() {
+    const grid=el('seriesGrid'); grid.replaceChildren();
+    state.filtered.slice(0,state.visible).forEach(item=>{
+      const card=document.createElement('button'); card.type='button'; card.className='movie-card'; card.style.textAlign='left'; card.style.padding='0'; card.style.color='inherit';
+      const img=document.createElement('img'); img.className='series-poster'; img.loading='lazy'; img.alt=item.name||'Serie'; img.src=item.cover||item.stream_icon||'';
+      img.onerror=()=>{img.style.visibility='hidden';};
+      const name=document.createElement('div'); name.className='series-name'; name.textContent=item.name||'Serie';
+      const meta=document.createElement('div'); meta.className='series-meta'; meta.textContent=item.year||'Ver temporadas';
+      card.append(img,name,meta); card.addEventListener('click',()=>openSeriesDetails(item)); grid.appendChild(card);
+    });
+    el('seriesCount').textContent=state.filtered.length+' series';
+    el('seriesLoadMoreButton').style.display=state.visible<state.filtered.length?'block':'none';
+    if(!state.filtered.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='No hay series para mostrar.';grid.appendChild(empty);}
+  }
+  async function loadCatalog(category='all') {
+    msg('Cargando series...'); el('seriesGrid').replaceChildren();
+    try {
+      const args={action:'get_series'};
+      if(String(category)!=='all') args.category_id=category;
+      const data=await fetchJson(apiUrl(activeProfile,args));
+      if(!Array.isArray(data)) throw new Error('Respuesta de catálogo no válida.');
+      state.all=data; filter(); msg(data.length?'Catálogo de series cargado.':'No hay series en esta categoría.',data.length?'success':'info');
+    } catch(e){msg('Error al cargar series: '+(e.message||'verifica el servidor'),'error');}
+  }
+  async function openSeries() {
+    if(!activeProfile){msg('Primero conecta un perfil Xtream.','error');return;}
+    el('catalogScreen').style.display='none'; el('liveScreen').style.display='none'; el('connectionScreen').style.display='none'; el('seriesScreen').style.display='block';
+    el('seriesGrid').style.display='grid'; el('seriesDetail').style.display='none'; el('seriesSearch').value='';
+    state.category='all'; msg('Cargando categorías...');
+    try {
+      const cats=await fetchJson(apiUrl(activeProfile,{action:'get_series_categories'}));
+      if(!Array.isArray(cats)) throw new Error('Respuesta de categorías no válida.');
+      state.categories=cats; renderCategories(); await loadCatalog('all');
+    } catch(e){msg('No se pudieron cargar las categorías: '+(e.message||''),'error');}
+    window.scrollTo(0,0);
+  }
+  async function openSeriesDetails(item) {
+    msg('Cargando temporadas y episodios...');
+    try {
+      const data=await fetchJson(apiUrl(activeProfile,{action:'get_series_info',series_id:item.series_id}));
+      if(!data || !data.episodes) throw new Error('El servidor no devolvió temporadas o episodios.');
+      state.info={item,data};
+      el('seriesGrid').style.display='none'; el('seriesCategoryList').style.display='none'; el('seriesSearch').style.display='none'; el('seriesLoadMoreButton').style.display='none'; el('seriesCount').textContent=item.name||'Serie';
+      el('seriesDetail').style.display='block'; el('seriesMessage').className='message';
+      const info=el('seriesDetailContent'); info.replaceChildren();
+      const title=document.createElement('h3'); title.textContent=item.name||'Serie';
+      const desc=document.createElement('p'); desc.textContent=(data.info&&data.info.plot)||item.plot||item.name||'Selecciona una temporada y un episodio.';
+      info.append(title,desc);
+      const seasons=Object.keys(data.episodes);
+      const buttons=el('seriesSeasonButtons'); buttons.replaceChildren();
+      seasons.forEach((season,i)=>{
+        const b=document.createElement('button'); b.className='category-chip'+(i===0?' active':''); b.textContent='Temporada '+season;
+        b.addEventListener('click',()=>{buttons.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderEpisodes(season);});
+        buttons.appendChild(b);
+      });
+      if(seasons.length) renderEpisodes(seasons[0]);
+      else el('seriesEpisodes').textContent='Esta serie no tiene episodios disponibles.';
+    } catch(e){msg('No se pudieron cargar las temporadas: '+(e.message||'error del servidor'),'error');}
+  }
+  function renderEpisodes(season) {
+    const list=el('seriesEpisodes'); list.replaceChildren();
+    const episodes=state.info.data.episodes[season]||[];
+    episodes.forEach((ep,i)=>{
+      const row=document.createElement('div'); row.className='series-episode';
+      if(ep.info&&ep.info.movie_image){const img=document.createElement('img');img.src=ep.info.movie_image;img.alt='';img.style.cssText='width:92px;height:58px;object-fit:cover;border-radius:5px';row.appendChild(img);}
+      const details=document.createElement('div');details.className='series-episode-info';
+      const name=document.createElement('strong');name.textContent=ep.title||ep.name||('Episodio '+(i+1));
+      const small=document.createElement('small');small.textContent=ep.info&&ep.info.duration?ep.info.duration:'Episodio '+(ep.episode_num||i+1);
+      details.append(name,small);
+      const play=document.createElement('button');play.textContent='▶';play.setAttribute('aria-label','Reproducir episodio');play.addEventListener('click',()=>playEpisode(ep,name.textContent));
+      row.append(details,play);list.appendChild(row);
+    });
+  }
+  function playEpisode(ep,title) {
+    const ext=String(ep.container_extension||'mp4').replace(/[^a-z0-9]/gi,'')||'mp4';
+    const url=activeProfile.server.replace(/\/+$/,'')+'/series/'+encodeURIComponent(activeProfile.username)+'/'+encodeURIComponent(activeProfile.password)+'/'+encodeURIComponent(ep.id)+'.'+ext;
+    stopEpisode();
+    el('seriesPlayerTitle').textContent=title;
+    el('seriesPlayer').classList.add('active');
+    el('seriesPlayer').classList.remove('series-ui-hidden');
+    const video=el('seriesVideo');
+    if(/\.m3u8($|\?)/i.test(url)&&window.Hls&&Hls.isSupported()){
+      seriesHls=new Hls({enableWorker:true});seriesHls.loadSource(url);seriesHls.attachMedia(video);
+      seriesHls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)msg('No se pudo reproducir el episodio. Comprueba el formato y acceso del servidor.','error');});
+    } else video.src=url;
+    video.play().catch(()=>{});
+    if(el('seriesPlayer').requestFullscreen) el('seriesPlayer').requestFullscreen().catch(()=>{});
+  }
+  function stopEpisode(){if(seriesHls){seriesHls.destroy();seriesHls=null;}const v=el('seriesVideo');v.pause();v.removeAttribute('src');v.load();}
+  el('openSeriesButton').addEventListener('click',openSeries);
+  el('seriesBackButton').addEventListener('click',()=>{el('seriesScreen').style.display='none';el('catalogScreen').style.display='block';});
+  el('seriesDetailBack').addEventListener('click',()=>{el('seriesDetail').style.display='none';el('seriesGrid').style.display='grid';el('seriesCategoryList').style.display='flex';el('seriesSearch').style.display='block';filter();});
+  el('seriesSearch').addEventListener('input',filter);
+  el('seriesLoadMoreButton').addEventListener('click',()=>{state.visible+=30;renderCatalog();});
+  // Barra nativa y controles propios se muestran y ocultan sincronizados.
+  ['pointerdown','touchstart','mousemove','keydown'].forEach(evt=>{
+    el('seriesPlayer').addEventListener(evt,showSeriesControls,{passive:true});
+  });
+  el('seriesVideo').addEventListener('play',showSeriesControls);
+  el('seriesVideo').addEventListener('pause',()=>{clearTimeout(seriesUiTimer);el('seriesPlayer').classList.remove('series-ui-hidden');});
+  el('seriesVideo').addEventListener('ended',()=>{clearTimeout(seriesUiTimer);el('seriesPlayer').classList.remove('series-ui-hidden');});
+  el('seriesPlayerClose').addEventListener('click',async()=>{clearTimeout(seriesUiTimer);stopEpisode();el('seriesPlayer').classList.remove('active','series-ui-hidden');if(document.fullscreenElement)try{await document.exitFullscreen();}catch(_){}});
+})();
 
 </script>
 
