@@ -24,6 +24,9 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         immersive();
         web = new WebView(this);
+        web.setFocusable(true);
+        web.setFocusableInTouchMode(true);
+        web.requestFocus(View.FOCUS_DOWN);
         web.setBackgroundColor(0xFF101010);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
