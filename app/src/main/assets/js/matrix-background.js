@@ -13,14 +13,14 @@
   if (!ctx) { canvas.remove(); return; }
 
   const glyphs = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ012345789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const fontSize = 17;
+  const fontSize = 16;
   let columns = 0;
   let drops = [];
   let width = 0;
   let height = 0;
   let lastFrame = 0;
   let raf = 0;
-  const frameInterval = 1000 / 22;
+  const frameInterval = 1000 / 22; // Mantener consumo moderado en TV
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function resize() {
@@ -42,14 +42,14 @@
     if (document.hidden) return;
     if (time - lastFrame < frameInterval) { raf = requestAnimationFrame(draw); return; }
     lastFrame = time;
-    ctx.fillStyle = 'rgba(5, 12, 9, 0.075)';
+    ctx.fillStyle = 'rgba(5, 12, 9, 0.065)';
     ctx.fillRect(0, 0, width, height);
     ctx.font = '15px monospace';
     for (let i = 0; i < drops.length; i++) {
       const char = glyphs.charAt(Math.floor(Math.random() * glyphs.length));
       const x = i * fontSize;
       const y = drops[i] * fontSize;
-      ctx.fillStyle = Math.random() > 0.975 ? 'rgba(190, 255, 220, .9)' : 'rgba(46, 211, 139, .72)';
+      ctx.fillStyle = Math.random() > 0.965 ? 'rgba(205, 255, 225, .98)' : 'rgba(46, 235, 151, .84)';
       ctx.fillText(char, x, y);
       if (y > height && Math.random() > 0.975) drops[i] = 0;
       else drops[i] += 0.34 + Math.random() * 0.24;
