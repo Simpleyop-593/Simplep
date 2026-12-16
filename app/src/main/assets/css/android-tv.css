@@ -61,7 +61,7 @@ html.tv-mode .movie-detail, html.tv-mode dialog { overscroll-behavior:contain; }
   height: 100%;
   z-index: 0;
   pointer-events: none;
-  opacity: .19;
+  opacity: .27;
   contain: strict;
 }
 body > header { z-index: 10; }
@@ -70,5 +70,5 @@ body > main { position: relative; z-index: 1; }
 .welcome-panel, .card, .profile, .detail-box, dialog,
 .movie-card, .live-channel-card { position: relative; }
 @media (prefers-reduced-motion: reduce) {
-  #simplep-matrix-bg { opacity: .10; }
+  #simplep-matrix-bg { opacity: .14; }
 }
