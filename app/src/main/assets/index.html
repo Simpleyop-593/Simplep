@@ -507,6 +507,26 @@ button:disabled {
 .favorite-toggle{position:absolute;top:7px;right:7px;z-index:3;width:34px;height:34px;padding:0;border-radius:50%;background:#111d;color:#fff;border:1px solid #ffffff55;font-size:18px;line-height:1}
 .favorite-toggle.is-favorite{color:#e7b9b9;background:#261313;border-color:#b86b6b}
 #favoritesScreen .favorite-card-wrap{cursor:pointer}
+
+/* SIMPLEP IPTV: borgoña + esmeralda */
+:root{--bg:#090d0b;--panel:#151b18;--burgundy:#7b1738;--emerald:#087a50;--gold:#36b887;--text:#f5f2eb;--line:#285442;--burgundy-gradient:linear-gradient(135deg,#a3264e 0%,#64132f 48%,#350b20 100%);--emerald-gradient:linear-gradient(135deg,#20b879 0%,#087a50 52%,#03452f 100%)}
+body{background:radial-gradient(ellipse at 12% 0%,#641b35 0%,transparent 42%),radial-gradient(ellipse at 88% 18%,#07583d 0%,transparent 38%),#090d0b;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif}
+header{background:linear-gradient(110deg,#260b19 0%,#101b16 55%,#063b2a 100%);border-bottom:1px solid #39785e}.logo span{color:#52d6a0}
+.card{background:linear-gradient(145deg,#1d2020 0%,#171b19 55%,#10251c 100%);border-color:#38634f}
+input,textarea{background:linear-gradient(145deg,#101713,#0b241a);border-color:#35664f}input:focus,textarea:focus{border-color:#52d6a0}
+button{background:var(--burgundy-gradient);color:#fff}.secondary{background:var(--emerald-gradient);color:#fff;border:1px solid #2e9c70}.danger{background:var(--burgundy-gradient);color:#fff0f4}
+.message.error{background:var(--burgundy-gradient);color:#ffe1e8}.message.success{background:var(--emerald-gradient);color:#d7ffeb}.message.info{background:linear-gradient(135deg,#4b1730,#07533a);color:#e8fff4}
+.profile{background:linear-gradient(145deg,#101713,#0b241a);border-color:#35664f}.catalog-count,.poster-placeholder{color:#52d6a0}
+.category-chip{background:var(--emerald-gradient);border-color:#35664f;color:#fff}.category-chip.active{background:var(--burgundy-gradient);color:#fff}
+.movie-card{background:linear-gradient(145deg,#25121b 0%,#171b19 58%,#0e3022 100%);border-color:#37684f}.poster,.poster-placeholder{background:linear-gradient(135deg,#45172b,#07553a)}.detail-box{background:linear-gradient(135deg,#28121d,#10271d);border-color:#39835f}
+.welcome-panel{position:relative;overflow:hidden;text-align:center;padding:25px 16px 22px;margin:10px 0 12px;border:1px solid #3b9a70;border-radius:16px;background:linear-gradient(120deg,#64132f 0%,#25121e 43%,#07583d 100%);box-shadow:0 8px 24px #0007,inset 0 1px 0 #ffffff22}
+.welcome-panel:before{content:'';position:absolute;width:180px;height:180px;right:-75px;top:-105px;border-radius:50%;background:#24c98a33;filter:blur(5px)}
+.welcome-kicker{position:relative;color:#a8f2d0;font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px}
+.welcome-title{position:relative;font-family:'Arial Black','Trebuchet MS','Segoe UI',sans-serif;font-size:clamp(25px,6vw,35px);font-weight:900;letter-spacing:1.5px;line-height:1.15;color:#fff;text-shadow:0 3px 12px #0009}
+.welcome-title span{background:linear-gradient(90deg,#f4b5ca,#fff 48%,#80efbd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome-message{position:relative;max-width:650px;margin:12px auto 0;color:#f2e9ed;font-size:14px;line-height:1.6}.welcome-ornament{position:relative;margin-top:12px;font-size:22px;letter-spacing:8px}
+button:focus,a:focus,input:focus,textarea:focus,select:focus,[tabindex]:focus,.movie-card:focus,.live-channel-card:focus{outline:4px solid #42e6a4!important;outline-offset:4px!important;box-shadow:0 0 0 7px #42e6a433,0 8px 28px #0009!important}
+
 </style>
 <link rel="stylesheet" href="css/android-tv.css">
 </head>
@@ -520,6 +540,13 @@ button:disabled {
 <main class="container">
 
 <section id="connectionScreen">
+  <div class="welcome-panel">
+    <div class="welcome-kicker">✨ Tu entretenimiento comienza aquí ✨</div>
+    <div class="welcome-title">¡BIENVENIDO A <span>SIMPLEP IPTV</span>!</div>
+    <p class="welcome-message">Prepárate para disfrutar de tus películas, series y canales favoritos en un solo lugar. ¡Conéctate y vive la experiencia!</p>
+    <div class="welcome-ornament">🎬 🍿 📺</div>
+  </div>
+
 
   <div class="card">
     <form id="profileForm">
